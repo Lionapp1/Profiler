@@ -1,7 +1,7 @@
 {
   "name": "profiler",
-  "displayName": "Profiler — Performance & Memory Analyzer",
-  "description": "Live Extension Host resource monitor and workspace-aware performance analyzer.",
+  "displayName": "Profiler — Performans ve Bellek Analizörü",
+  "description": "Canlı Eklenti Ana Bilgisayarı kaynak izleyicisi ve çalışma alanı performans analizörü.",
   "version": "0.1.0",
   "publisher": "lionapp1",
   "license": "MIT",
@@ -11,14 +11,14 @@
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
-      { "command": "profiler.openDashboard", "title": "Profiler: Open Performance Dashboard" },
-      { "command": "profiler.toggleEcoMode", "title": "Profiler: Toggle Eco Mode" }
+      { "command": "profiler.openDashboard", "title": "Profiler: Performans Panosunu Aç" },
+      { "command": "profiler.toggleEcoMode", "title": "Profiler: Tasarruf Modunu Aç/Kapat" }
     ],
     "configuration": {
       "title": "Profiler",
       "properties": {
-        "profiler.sampleIntervalMs": { "type": "number", "default": 1500, "minimum": 500, "maximum": 10000, "description": "Sampling interval in milliseconds." },
-        "profiler.ecoMode": { "type": "boolean", "default": false, "description": "Reduce Profiler's own polling and UI work when VS Code is idle." }
+        "profiler.sampleIntervalMs": { "type": "number", "default": 1500, "minimum": 500, "maximum": 10000, "description": "Örnekleme aralığı (milisaniye)." },
+        "profiler.ecoMode": { "type": "boolean", "default": false, "description": "VS Code boşta olduğunda Profiler’ın kendi ölçüm ve arayüz iş yükünü azaltır." }
       }
     }
   },

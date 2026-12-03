@@ -1,0 +1,61 @@
+name: Sürüm ve VSIX Yayını
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Yayımlanacak sürüm etiketi (ör. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Derle ve GitHub Releases'e yükle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Bağımlılıkları kur
+        run: npm install
+
+      - name: Sürüm etiketini doğrula
+        shell: bash
+        env:
+          REQUESTED_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          EXPECTED_TAG="v${VERSION}"
+          if [ "$REQUESTED_TAG" != "$EXPECTED_TAG" ]; then
+            echo "::error::Etiket ($REQUESTED_TAG) package.json sürümüyle eşleşmiyor ($EXPECTED_TAG)."
+            exit 1
+          fi
+          echo "Yayınlanacak sürüm: $VERSION"
+
+      - name: Derle ve kontrolleri çalıştır
+        run: npm test
+
+      - name: VSIX paketini oluştur
+        run: npx vsce package --out profiler-$(node -p "require('./package.json').version").vsix
+
+      - name: GitHub Release oluştur ve VSIX ekle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          name: Profiler ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: profiler-*.vsix
+          fail_on_unmatched_files: true

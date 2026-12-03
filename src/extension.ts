@@ -34,12 +34,13 @@ function startSampling() {
 
 function renderPanel() {
   if (!panel) return;
+  const interval = vscode.workspace.getConfiguration('profiler').get<number>('sampleIntervalMs', 1500);
   panel.webview.html = `<!doctype html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark;--bg:var(--vscode-editor-background);--fg:var(--vscode-foreground);--muted:var(--vscode-descriptionForeground);--line:var(--vscode-panel-border)}
 *{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font:13px var(--vscode-font-family)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:22px;margin:0 0 6px}.muted{color:var(--muted)}button{background:var(--vscode-button-background);color:var(--vscode-button-foreground);border:0;padding:8px 12px;border-radius:5px;cursor:pointer}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:24px 0}.card{border:1px solid var(--line);border-radius:9px;padding:16px}.value{font-size:28px;font-weight:650;margin:8px 0}.unit{font-size:12px;color:var(--muted)}canvas{width:100%;height:220px;border:1px solid var(--line);border-radius:8px}.notice{margin-top:18px;padding:12px;border-left:3px solid var(--vscode-textLink-foreground);background:var(--vscode-editor-inactiveSelectionBackground)}.bar{height:6px;background:var(--vscode-editorWidget-background);border-radius:8px;overflow:hidden}.bar span{display:block;height:100%;background:var(--vscode-charts-blue)}
 </style></head><body>
-<header><div><h1>Profiler</h1><div class="muted">Canlı Eklenti Ana Bilgisayarı izleme · örnekleme aralığı <span id="interval">—</span></div></div><button id="eco">Tasarruf Modunu Aç</button></header>
+<header><div><h1>Profiler</h1><div class="muted">Canlı Eklenti Ana Bilgisayarı izleme · ölçüm aralığı ${interval} ms</div></div><button id="eco">Tasarruf Modunu Aç</button></header>
 <section class="cards">
 <div class="card"><div class="muted">Eklenti Ana Bilgisayarı CPU kullanımı</div><div class="value" id="cpu">—</div><div class="bar"><span id="cpuBar" style="width:0"></span></div></div>
 <div class="card"><div class="muted">Yerleşik bellek (RSS)</div><div class="value" id="rss">—</div><div class="unit">Yerel bellek ayırmaları dâhil</div></div>
@@ -47,7 +48,7 @@ function renderPanel() {
 <div class="card"><div class="muted">Harici bellek</div><div class="value" id="external">—</div><div class="unit">Yerel / ArrayBuffer bellek ayırmaları</div></div>
 </section>
 <h2>Son ölçümler</h2><canvas id="chart" width="1000" height="260"></canvas>
-<div class="notice"><b>Ölçüm kapsamı:</b> Bu değerler her eklentiyi ayrı ayrı değil, Profiler’ın çalıştığı Eklenti Ana Bilgisayarı sürecini ölçer. Süreç toplamlarından eklenti başına CPU/RAM kullanımı çıkarılamaz. Tasarruf Modu yalnızca Profiler’ın kendi ölçüm sıklığını azaltır; diğer eklentileri durdurmaz.</div>
+<div class="notice"><b>Ölçüm kapsamı:</b> Bu değerler her eklentiyi ayrı ayrı değil, Profiler’ın çalıştığı Eklenti Ana Bilgisayarı sürecini ölçer. Süreç toplamlarından eklenti başına CPU/RAM kullanımı çıkarılamaz. Tasarruf Modu yalnızca Profiler’ın kendi ölçüm sıklığını azaltır; diğer eklentileri durdurmaz. RSS, sürecin fiziksel bellekte tuttuğu toplam alanı; V8 yığını ise JavaScript çalışma alanının kullanılan kısmını gösterir.</div>
 <script>
 const vscode=acquireVsCodeApi();let points=[];let eco=false;
 const $=id=>document.getElementById(id);

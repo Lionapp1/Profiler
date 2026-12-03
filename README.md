@@ -34,3 +34,19 @@ VS Code birden fazla eklentiyi aynı Eklenti Ana Bilgisayarı sürecinde çalı�
 ## Lisans
 
 MIT
+
+
+## Sürüm yayımlama (VSIX)
+
+Her sürüm için `package.json` içindeki `version` alanını artırın ve aynı sürümle `v<version>` biçiminde etiket oluşturun. Örneğin `0.1.0` için `v0.1.0`.
+
+Etiketi `main` dalındaki sürüm commit'ine gönderdiğinizde GitHub Actions otomatik olarak:
+
+1. Etiketin `package.json` sürümüyle eşleştiğini doğrular.
+2. Derleme kontrolünü çalıştırır.
+3. `profiler-<sürüm>.vsix` paketini oluşturur.
+4. GitHub Releases üzerinde sürüm notlarıyla Release açıp VSIX dosyasını ekler.
+
+Etiket/sürüm uyuşmazlığı veya derleme hatasında yayın adımı başarısız olur; hatalı sürüm yayımlanmaz. Yayın için depoda **Settings → Actions → General → Workflow permissions** bölümünde içerik yazma izninin engellenmemiş olması gerekir; iş akışı ayrıca `contents: write` iznini talep eder.
+
+İlk sürüm şu an `0.1.0` olarak tanımlı. Yeni bir sürüm çıkarmadan önce bu alanı artırıp değişikliği `main` dalına gönderin.

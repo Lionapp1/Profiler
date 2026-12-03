@@ -1,0 +1,38 @@
+{
+  "name": "profiler",
+  "displayName": "Profiler — Performance & Memory Analyzer",
+  "description": "Live Extension Host resource monitor and workspace-aware performance analyzer.",
+  "version": "0.1.0",
+  "publisher": "lionapp1",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "profiler.openDashboard", "title": "Profiler: Open Performance Dashboard" },
+      { "command": "profiler.toggleEcoMode", "title": "Profiler: Toggle Eco Mode" }
+    ],
+    "configuration": {
+      "title": "Profiler",
+      "properties": {
+        "profiler.sampleIntervalMs": { "type": "number", "default": 1500, "minimum": 500, "maximum": 10000, "description": "Sampling interval in milliseconds." },
+        "profiler.ecoMode": { "type": "boolean", "default": false, "description": "Reduce Profiler's own polling and UI work when VS Code is idle." }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile",
+    "package": "vsce package",
+    "test": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.26.0",
+    "typescript": "^5.4.0"
+  }
+}
